@@ -1,6 +1,36 @@
 import { cache } from "react";
 import { createClient } from "@supabase/supabase-js";
 
+export function parseShlokaRouteId(id: string) {
+  const match = id.match(/^([a-z]+)-(\d+)-(\d+)-(\d+)$/);
+
+  if (!match) {
+    return null;
+  }
+
+  const [, bookCode, sectionPart, chapterPart, shlokaPart] = match;
+  const sectionNumber = Number(sectionPart);
+  const chapterNumber = Number(chapterPart);
+  const shlokaNumber = Number(shlokaPart);
+
+  if (
+    !bookCode ||
+    Number.isNaN(sectionNumber) ||
+    Number.isNaN(chapterNumber) ||
+    Number.isNaN(shlokaNumber)
+  ) {
+    return null;
+  }
+
+  return {
+    bookCode,
+    sectionNumber,
+    chapterNumber,
+    shlokaNumber,
+    canonicalId: `${bookCode}-${sectionNumber}-${chapterNumber}-1`,
+  };
+}
+
 function getServerSupabase() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key =
@@ -20,18 +50,13 @@ function getServerSupabase() {
 }
 
 export const getShlokaSeoData = cache(async (id: string) => {
-  if (!/^[a-z]+-\d+-\d+-\d+$/.test(id)) {
+  const parsed = parseShlokaRouteId(id);
+
+  if (!parsed) {
     return null;
   }
 
-  const [bookCode, sectionPart, chapterPart] = id.split("-");
-  const sectionNumber = Number(sectionPart);
-  const chapterNumber = Number(chapterPart);
-
-  if (!bookCode || Number.isNaN(sectionNumber) || Number.isNaN(chapterNumber)) {
-    return null;
-  }
-
+  const { bookCode, sectionNumber, chapterNumber, canonicalId } = parsed;
   const supabase = getServerSupabase();
 
   if (!supabase) {
@@ -100,6 +125,7 @@ export const getShlokaSeoData = cache(async (id: string) => {
     bookNameHindi: book.name_hindi,
     sectionNumber,
     chapterNumber,
+    canonicalId,
     lastModified:
       chapter.updated_at || section.updated_at || book.updated_at || undefined,
   };

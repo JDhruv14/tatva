@@ -4,7 +4,7 @@
   "version": "1.4.4",
   "scripts": {
     "dev": "next dev",
-    "build": "next build -turbopack",
+    "build": "next build --turbopack",
     "start": "next start",
     "lint": "next lint"
   },

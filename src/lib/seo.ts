@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const SITE_URL = "https://tatva.info";
 export const SITE_NAME = "Tatva";
-export const SITE_TITLE = "तत्त्व (Tatva)";
+export const SITE_TITLE = "\u0924\u0924\u094d\u0924\u094d\u0935 (Tatva)";
 export const DEFAULT_OG_IMAGE = "/og_home.png";
 export const DEFAULT_DESCRIPTION =
   "Tatva is a digital library of ancient Indian scriptures, spirituality, mythology, and timeless books including the Vedas, Ramayana, Mahabharata, Bhagavad Gita, and more.";

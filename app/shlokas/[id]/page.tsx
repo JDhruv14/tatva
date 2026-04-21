@@ -1,8 +1,8 @@
 import { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import ShlokaPage from "./ShlokaPage";
 import { createBreadcrumbJsonLd, createPageMetadata } from "@/lib/seo";
-import { getShlokaSeoData } from "@/lib/server/shlokas";
+import { getShlokaSeoData, parseShlokaRouteId } from "@/lib/server/shlokas";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -10,6 +10,17 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
+  const parsed = parseShlokaRouteId(id);
+
+  if (!parsed) {
+    return createPageMetadata({
+      title: "Shloka Not Found",
+      description: "The requested shloka page does not exist on Tatva.",
+      path: `/shlokas/${id}`,
+      noIndex: true,
+    });
+  }
+
   const seoData = await getShlokaSeoData(id);
 
   if (!seoData) {
@@ -24,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return createPageMetadata({
     title: `${seoData.bookName}: Section ${seoData.sectionNumber}, Chapter ${seoData.chapterNumber}`,
     description: `Read ${seoData.bookName} section ${seoData.sectionNumber}, chapter ${seoData.chapterNumber} on Tatva with Sanskrit text, transliteration, and available English translation.`,
-    path: `/shlokas/${id}`,
+    path: `/shlokas/${seoData.canonicalId}`,
     keywords: [
       seoData.bookName,
       seoData.bookNameHindi,
@@ -38,6 +49,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Page({ params }: Props) {
   const { id } = await params;
+  const parsed = parseShlokaRouteId(id);
+
+  if (!parsed) {
+    notFound();
+  }
+
+  if (parsed.shlokaNumber !== 1) {
+    permanentRedirect(`/shlokas/${parsed.canonicalId}`);
+  }
+
   const seoData = await getShlokaSeoData(id);
 
   if (!seoData) {
@@ -49,12 +70,12 @@ export default async function Page({ params }: Props) {
     "@type": "Article",
     headline: `${seoData.bookName} Section ${seoData.sectionNumber} Chapter ${seoData.chapterNumber}`,
     description: `Read ${seoData.bookName} section ${seoData.sectionNumber}, chapter ${seoData.chapterNumber} on Tatva.`,
-    url: `https://tatva.info/shlokas/${id}`,
+    url: `https://tatva.info/shlokas/${seoData.canonicalId}`,
     inLanguage: ["sa", "en"],
     isPartOf: {
       "@type": "Book",
       name: seoData.bookName,
-      url: `https://tatva.info`,
+      url: "https://tatva.info",
     },
   };
 
@@ -64,7 +85,7 @@ export default async function Page({ params }: Props) {
     { name: seoData.bookName, path: seoData.bookPath },
     {
       name: `Section ${seoData.sectionNumber}, Chapter ${seoData.chapterNumber}`,
-      path: `/shlokas/${id}`,
+      path: `/shlokas/${seoData.canonicalId}`,
     },
   ]);
 
@@ -78,7 +99,7 @@ export default async function Page({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
-      <ShlokaPage id={id} />
+      <ShlokaPage id={seoData.canonicalId} />
     </>
   );
 }

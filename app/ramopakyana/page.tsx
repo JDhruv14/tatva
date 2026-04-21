@@ -1,31 +1,45 @@
-import { Metadata } from "next";
 import RamopakyanaPage from "./RamopakyanaPage";
+import {
+  createBookPageJsonLd,
+  createBreadcrumbJsonLd,
+  createPageMetadata,
+} from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "रामोपाख्यान (Ramopakyana)",
-  description:
-    "Read Ramopakyana - the story of Lord Rama as narrated in the Mahabharata. A condensed version of the Ramayana highlighting key events and teachings.",
-  keywords: [
-    "Ramopakyana",
-    "रामोपाख्यान",
-    "Mahabharata",
-    "Rama",
-    "Sanskrit",
-    "Epic",
-    "Hindu Scriptures",
-  ],
-  openGraph: {
-    title: "रामोपाख्यान (Ramopakyana) | तत्त्व (Tatva)",
-    description:
-      "Read Ramopakyana - the story of Rama from the Mahabharata.",
-    url: "https://tatva.info/ramopakyana",
-    images: ["/Rāmopākhyāna.png"],
-  },
-  alternates: {
-    canonical: "https://tatva.info/ramopakyana",
-  },
-};
+const title = "Ramopakhyana: Rama Narrative within the Mahabharata";
+const description =
+  "Read Ramopakhyana on Tatva, the condensed Rama narrative embedded in the Mahabharata, with direct access to this important crossover text of Indian epic tradition.";
+const path = "/ramopakyana";
+const image = "/R%C4%81mop%C4%81khy%C4%81na.png";
+const keywords = ["Ramopakhyana", "Mahabharata Rama story", "Indian epic text"];
+
+export const metadata = createPageMetadata({
+  title,
+  description,
+  path,
+  image,
+  keywords,
+});
 
 export default function Page() {
-  return <RamopakyanaPage />;
+  const schemas = [
+    createBookPageJsonLd({ name: "Ramopakhyana", description, path, image, keywords }),
+    createBreadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "Contents", path: "/contents" },
+      { name: "Ramopakhyana", path },
+    ]),
+  ];
+
+  return (
+    <>
+      {schemas.map((schema, index) => (
+        <script
+          key={index}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        />
+      ))}
+      <RamopakyanaPage />
+    </>
+  );
 }

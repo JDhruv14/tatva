@@ -1,31 +1,45 @@
-import { Metadata } from "next";
 import ManuSmritiPage from "./ManuSmritiPage";
+import {
+  createBookPageJsonLd,
+  createBreadcrumbJsonLd,
+  createPageMetadata,
+} from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "मनु स्मृति (Manu Smriti)",
-  description:
-    "Read Manu Smriti - the ancient text of Hindu law and social order. Contains guidelines for righteous living, social conduct, and dharma.",
-  keywords: [
-    "Manu Smriti",
-    "मनु स्मृति",
-    "Laws of Manu",
-    "Dharma Shastra",
-    "Hindu Law",
-    "Sanskrit",
-    "Social Order",
-  ],
-  openGraph: {
-    title: "मनु स्मृति (Manu Smriti) | तत्त्व (Tatva)",
-    description:
-      "Read Manu Smriti - the Laws of Manu, an ancient text on dharma and social conduct.",
-    url: "https://tatva.info/manu-smriti",
-    images: ["/manu%20smriti.png"],
-  },
-  alternates: {
-    canonical: "https://tatva.info/manu-smriti",
-  },
-};
+const title = "Manu Smriti: Dharma, Law, and Ancient Indian Thought";
+const description =
+  "Read Manu Smriti on Tatva, an important dharma text of ancient India covering law, conduct, ethics, and social thought.";
+const path = "/manu-smriti";
+const image = "/manu%20smriti.png";
+const keywords = ["Manu Smriti online", "Dharma Shastra", "Laws of Manu"];
+
+export const metadata = createPageMetadata({
+  title,
+  description,
+  path,
+  image,
+  keywords,
+});
 
 export default function Page() {
-  return <ManuSmritiPage />;
+  const schemas = [
+    createBookPageJsonLd({ name: "Manu Smriti", description, path, image, keywords }),
+    createBreadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "Contents", path: "/contents" },
+      { name: "Manu Smriti", path },
+    ]),
+  ];
+
+  return (
+    <>
+      {schemas.map((schema, index) => (
+        <script
+          key={index}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        />
+      ))}
+      <ManuSmritiPage />
+    </>
+  );
 }

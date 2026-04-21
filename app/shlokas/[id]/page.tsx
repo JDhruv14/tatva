@@ -1,50 +1,84 @@
 import { Metadata } from "next";
+import { notFound } from "next/navigation";
 import ShlokaPage from "./ShlokaPage";
+import { createBreadcrumbJsonLd, createPageMetadata } from "@/lib/seo";
+import { getShlokaSeoData } from "@/lib/server/shlokas";
 
 type Props = {
   params: Promise<{ id: string }>;
 };
 
-// Book code to name mapping
-const bookNames: Record<string, { english: string; hindi: string }> = {
-  rv: { english: "Rigveda", hindi: "ऋग्वेद" },
-  rm: { english: "Ramayana", hindi: "रामायण" },
-  mb: { english: "Mahabharata", hindi: "महाभारत" },
-  bg: { english: "Bhagavad Gita", hindi: "भगवद्गीता" },
-  sbp: { english: "Srimad Bhagavatam", hindi: "श्रीमद् भागवतम्" },
-  ms: { english: "Manu Smriti", hindi: "मनु स्मृति" },
-  mp: { english: "Markandeya Purana", hindi: "मार्कण्डेय पुराण" },
-  dm: { english: "Devi Mahatmyam", hindi: "देवी महात्म्यम्" },
-  ph: { english: "Parashara Hora Shastra", hindi: "पराशर होरा शास्त्र" },
-  ro: { english: "Ramopakyana", hindi: "रामोपाख्यान" },
-  yv: { english: "Yoga Vasishtha", hindi: "योग वासिष्ठ" },
-};
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  
-  // Parse book code from id (e.g., "rm-1-1-1" -> "rm")
-  const bookCode = id?.split("-")[0] || "";
-  const sectionNum = id?.split("-")[1] || "";
-  const chapterNum = id?.split("-")[2] || "";
-  
-  const book = bookNames[bookCode] || { english: "Sacred Text", hindi: "पवित्र ग्रंथ" };
-  
-  return {
-    title: `${book.hindi} - Section ${sectionNum}, Chapter ${chapterNum}`,
-    description: `Read shlokas from ${book.english} (${book.hindi}). Section ${sectionNum}, Chapter ${chapterNum}. Explore the sacred verses with Sanskrit text, transliteration, and English translation.`,
-    openGraph: {
-      title: `${book.hindi} (${book.english}) | तत्त्व (Tatva)`,
-      description: `Read shlokas from ${book.english}. Section ${sectionNum}, Chapter ${chapterNum}.`,
-      url: `https://tatva.info/shlokas/${id}`,
-    },
-    alternates: {
-      canonical: `https://tatva.info/shlokas/${id}`,
-    },
-  };
+  const seoData = await getShlokaSeoData(id);
+
+  if (!seoData) {
+    return createPageMetadata({
+      title: "Shloka Not Found",
+      description: "The requested shloka page does not exist on Tatva.",
+      path: `/shlokas/${id}`,
+      noIndex: true,
+    });
+  }
+
+  return createPageMetadata({
+    title: `${seoData.bookName}: Section ${seoData.sectionNumber}, Chapter ${seoData.chapterNumber}`,
+    description: `Read ${seoData.bookName} section ${seoData.sectionNumber}, chapter ${seoData.chapterNumber} on Tatva with Sanskrit text, transliteration, and available English translation.`,
+    path: `/shlokas/${id}`,
+    keywords: [
+      seoData.bookName,
+      seoData.bookNameHindi,
+      "shlokas",
+      "Sanskrit verse",
+      "spiritual text",
+    ],
+    type: "article",
+  });
 }
 
 export default async function Page({ params }: Props) {
   const { id } = await params;
-  return <ShlokaPage id={id} />;
+  const seoData = await getShlokaSeoData(id);
+
+  if (!seoData) {
+    notFound();
+  }
+
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: `${seoData.bookName} Section ${seoData.sectionNumber} Chapter ${seoData.chapterNumber}`,
+    description: `Read ${seoData.bookName} section ${seoData.sectionNumber}, chapter ${seoData.chapterNumber} on Tatva.`,
+    url: `https://tatva.info/shlokas/${id}`,
+    inLanguage: ["sa", "en"],
+    isPartOf: {
+      "@type": "Book",
+      name: seoData.bookName,
+      url: `https://tatva.info`,
+    },
+  };
+
+  const breadcrumbJsonLd = createBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Contents", path: "/contents" },
+    { name: seoData.bookName, path: seoData.bookPath },
+    {
+      name: `Section ${seoData.sectionNumber}, Chapter ${seoData.chapterNumber}`,
+      path: `/shlokas/${id}`,
+    },
+  ]);
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+      <ShlokaPage id={id} />
+    </>
+  );
 }

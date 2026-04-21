@@ -1,31 +1,43 @@
-import { Metadata } from "next";
 import StructurePage from "./StructurePage";
+import {
+  createBreadcrumbJsonLd,
+  createCollectionPageJsonLd,
+  createPageMetadata,
+} from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Structure & Organization",
+export const metadata = createPageMetadata({
+  title: "Structure of Sanskrit Literature and Indian Scriptures",
   description:
-    "Explore the hierarchical organization of Sanskrit literature - from Vedic texts to classical poetry, philosophy, and sciences. Understand how ancient Indian literature is categorized and organized.",
-  keywords: [
-    "Sanskrit Literature",
-    "Vedic Literature",
-    "Hindu Scriptures Structure",
-    "Puranas",
-    "Itihasa",
-    "Darshana",
-    "Indian Philosophy",
-    "Ancient Texts Organization",
-  ],
-  openGraph: {
-    title: "Structure & Organization | तत्त्व (Tatva)",
-    description:
-      "The hierarchical organization of Sanskrit literature - Vedas, Puranas, Epics, and more.",
-    url: "https://tatva.info/structure",
-  },
-  alternates: {
-    canonical: "https://tatva.info/structure",
-  },
-};
+    "Understand how ancient Indian scriptures are organized on Tatva, from Vedas and epics to Puranas, philosophy, and other branches of Sanskrit literature.",
+  path: "/structure",
+  keywords: ["Sanskrit literature structure", "Indian scriptures guide", "Vedas and Puranas"],
+});
 
 export default function Page() {
-  return <StructurePage />;
+  const schemas = [
+    createCollectionPageJsonLd({
+      name: "Structure of Sanskrit Literature",
+      description:
+        "A guide to the structure of Indian scriptures on Tatva, from Vedas and epics to Puranas and philosophy.",
+      path: "/structure",
+      about: ["Sanskrit literature", "Indian scriptures", "Vedas", "Puranas"],
+    }),
+    createBreadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "Structure", path: "/structure" },
+    ]),
+  ];
+
+  return (
+    <>
+      {schemas.map((schema, index) => (
+        <script
+          key={index}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        />
+      ))}
+      <StructurePage />
+    </>
+  );
 }

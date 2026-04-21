@@ -1,58 +1,100 @@
 import { MetadataRoute } from "next";
+import { supabase } from "@/integrations/supabase/client";
+import { SITE_URL } from "@/lib/seo";
+
+const BOOKS = [
+  { slug: "rigveda", code: "rv", priority: 0.9 },
+  { slug: "ramayana", code: "rm", priority: 0.9 },
+  { slug: "mahabharata", code: "mb", priority: 0.9 },
+  { slug: "bhagavad-gita", code: "bg", priority: 0.95 },
+  { slug: "srimad-bhagavatam", code: "sbp", priority: 0.85 },
+  { slug: "devi-mahatmyam", code: "dm", priority: 0.85 },
+  { slug: "manu-smriti", code: "ms", priority: 0.8 },
+  { slug: "yoga-vasishtha", code: "yv", priority: 0.85 },
+  { slug: "markandeya-purana", code: "mp", priority: 0.8 },
+  { slug: "ramopakyana", code: "ro", priority: 0.75 },
+  { slug: "parashara", code: "ph", priority: 0.75 },
+];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = "https://tatva.info";
+  const now = new Date();
 
-  // Static pages
   const staticPages: MetadataRoute.Sitemap = [
     {
-      url: baseUrl,
-      lastModified: new Date(),
+      url: SITE_URL,
+      lastModified: now,
       changeFrequency: "weekly",
       priority: 1,
     },
     {
-      url: `${baseUrl}/contents`,
-      lastModified: new Date(),
+      url: `${SITE_URL}/contents`,
+      lastModified: now,
       changeFrequency: "weekly",
-      priority: 0.9,
+      priority: 0.95,
     },
     {
-      url: `${baseUrl}/preface`,
-      lastModified: new Date(),
+      url: `${SITE_URL}/structure`,
+      lastModified: now,
       changeFrequency: "monthly",
       priority: 0.7,
     },
     {
-      url: `${baseUrl}/structure`,
-      lastModified: new Date(),
+      url: `${SITE_URL}/preface`,
+      lastModified: now,
       changeFrequency: "monthly",
-      priority: 0.7,
+      priority: 0.6,
     },
   ];
 
-  // Book pages
-  const books = [
-    { slug: "rigveda", priority: 0.9 },
-    { slug: "ramayana", priority: 0.9 },
-    { slug: "mahabharata", priority: 0.9 },
-    { slug: "bhagavad-gita", priority: 0.9 },
-    { slug: "srimad-bhagavatam", priority: 0.8 },
-    { slug: "devi-mahatmyam", priority: 0.8 },
-    { slug: "manu-smriti", priority: 0.8 },
-    { slug: "yoga-vasishtha", priority: 0.8 },
-    { slug: "markandeya-purana", priority: 0.8 },
-    { slug: "ramopakyana", priority: 0.8 },
-    { slug: "parashara", priority: 0.8 },
-  ];
-
-  const bookPages: MetadataRoute.Sitemap = books.map((book) => ({
-    url: `${baseUrl}/${book.slug}`,
-    lastModified: new Date(),
+  const bookPages: MetadataRoute.Sitemap = BOOKS.map((book) => ({
+    url: `${SITE_URL}/${book.slug}`,
+    lastModified: now,
     changeFrequency: "weekly" as const,
     priority: book.priority,
   }));
 
-  return [...staticPages, ...bookPages];
-}
+  const shlokaPages: MetadataRoute.Sitemap = [];
 
+  try {
+    const { data: booksData } = await supabase.from("books").select("id, code");
+
+    if (booksData) {
+      for (const book of booksData) {
+        const { data: sections } = await supabase
+          .from("sections")
+          .select("id, section_number")
+          .eq("book_id", book.id)
+          .order("section_number");
+
+        if (!sections) {
+          continue;
+        }
+
+        for (const section of sections) {
+          const { data: chapters } = await supabase
+            .from("chapters")
+            .select("chapter_number, updated_at")
+            .eq("section_id", section.id)
+            .order("chapter_number");
+
+          if (!chapters) {
+            continue;
+          }
+
+          for (const chapter of chapters) {
+            shlokaPages.push({
+              url: `${SITE_URL}/shlokas/${book.code}-${section.section_number}-${chapter.chapter_number}-1`,
+              lastModified: chapter.updated_at ? new Date(chapter.updated_at) : now,
+              changeFrequency: "monthly",
+              priority: 0.7,
+            });
+          }
+        }
+      }
+    }
+  } catch (error) {
+    console.error("Error fetching shloka pages for sitemap:", error);
+  }
+
+  return [...staticPages, ...bookPages, ...shlokaPages];
+}

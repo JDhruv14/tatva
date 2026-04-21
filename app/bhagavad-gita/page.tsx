@@ -1,35 +1,45 @@
-import { Metadata } from "next";
 import BhagavadGitaPage from "./BhagavadGitaPage";
+import {
+  createBookPageJsonLd,
+  createBreadcrumbJsonLd,
+  createPageMetadata,
+} from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "भगवद्गीता (Bhagavad Gita)",
-  description:
-    "Read the Bhagavad Gita - the 700-verse Song of God. A timeless dialogue between Lord Krishna and Arjuna covering philosophy, ethics, and spirituality across 18 chapters.",
-  keywords: [
-    "Bhagavad Gita",
-    "भगवद्गीता",
-    "Krishna",
-    "Arjuna",
-    "Yoga",
-    "Karma",
-    "Dharma",
-    "Sanskrit",
-    "Philosophy",
-    "Hindu Scriptures",
-    "Song of God",
-  ],
-  openGraph: {
-    title: "भगवद्गीता (Bhagavad Gita) | तत्त्व (Tatva)",
-    description:
-      "Read the Bhagavad Gita - the timeless guide to life with Krishna's teachings on philosophy, ethics, and spirituality.",
-    url: "https://tatva.info/bhagavad-gita",
-    images: ["/gita.png"],
-  },
-  alternates: {
-    canonical: "https://tatva.info/bhagavad-gita",
-  },
-};
+const title = "Bhagavad Gita: Sanskrit Text and English Translation";
+const description =
+  "Read the Bhagavad Gita on Tatva with Sanskrit text, English translation, and chapter-wise navigation through Krishna and Arjuna's timeless spiritual dialogue.";
+const path = "/bhagavad-gita";
+const image = "/gita.png";
+const keywords = ["Bhagavad Gita online", "Krishna and Arjuna", "Gita Sanskrit text"];
+
+export const metadata = createPageMetadata({
+  title,
+  description,
+  path,
+  image,
+  keywords,
+});
 
 export default function Page() {
-  return <BhagavadGitaPage />;
+  const schemas = [
+    createBookPageJsonLd({ name: "Bhagavad Gita", description, path, image, keywords }),
+    createBreadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "Contents", path: "/contents" },
+      { name: "Bhagavad Gita", path },
+    ]),
+  ];
+
+  return (
+    <>
+      {schemas.map((schema, index) => (
+        <script
+          key={index}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        />
+      ))}
+      <BhagavadGitaPage />
+    </>
+  );
 }

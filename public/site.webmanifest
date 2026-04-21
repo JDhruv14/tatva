@@ -1,0 +1,30 @@
+{
+    "name": "तत्त्व (Tatva)",
+    "short_name": "Tatva",
+    "description": "Digital Museum of Ancient Indian Scriptures - Discover Vedas, Ramayana, Mahabharata, Bhagavad Gita and more",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#faf9f6",
+    "theme_color": "#b8860b",
+    "orientation": "portrait-primary",
+    "icons": [
+        {
+            "src": "/favicon.ico",
+            "sizes": "48x48",
+            "type": "image/x-icon"
+        },
+        {
+            "src": "/logo.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ],
+    "categories": [
+        "education",
+        "books",
+        "lifestyle"
+    ],
+    "lang": "en-IN",
+    "dir": "ltr"
+}

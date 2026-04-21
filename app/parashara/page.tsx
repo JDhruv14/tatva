@@ -1,32 +1,45 @@
-import { Metadata } from "next";
 import ParasharaPage from "./ParasharaPage";
+import {
+  createBookPageJsonLd,
+  createBreadcrumbJsonLd,
+  createPageMetadata,
+} from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "पराशर होरा शास्त्र (Parashara Hora Shastra)",
-  description:
-    "Read Parashara Hora Shastra - the foundational text of Vedic astrology by Sage Parashara. Comprehensive teachings on horoscopy, planetary influences, and predictive astrology.",
-  keywords: [
-    "Parashara Hora Shastra",
-    "पराशर होरा शास्त्र",
-    "Vedic Astrology",
-    "Jyotish",
-    "Horoscopy",
-    "Sanskrit",
-    "Sage Parashara",
-    "Planets",
-  ],
-  openGraph: {
-    title: "पराशर होरा शास्त्र (Parashara Hora Shastra) | तत्त्व (Tatva)",
-    description:
-      "Read Parashara Hora Shastra - the science of Vedic astrology and horoscopy.",
-    url: "https://tatva.info/parashara",
-    images: ["/parahar%20sastra.png"],
-  },
-  alternates: {
-    canonical: "https://tatva.info/parashara",
-  },
-};
+const title = "Parashara Hora Shastra: Vedic Astrology Text";
+const description =
+  "Read Parashara Hora Shastra on Tatva, the foundational classical text of Vedic astrology with structured access to its teachings and chapters.";
+const path = "/parashara";
+const image = "/parahar%20sastra.png";
+const keywords = ["Parashara Hora Shastra", "Vedic astrology text", "Jyotish scripture"];
+
+export const metadata = createPageMetadata({
+  title,
+  description,
+  path,
+  image,
+  keywords,
+});
 
 export default function Page() {
-  return <ParasharaPage />;
+  const schemas = [
+    createBookPageJsonLd({ name: "Parashara Hora Shastra", description, path, image, keywords }),
+    createBreadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "Contents", path: "/contents" },
+      { name: "Parashara Hora Shastra", path },
+    ]),
+  ];
+
+  return (
+    <>
+      {schemas.map((schema, index) => (
+        <script
+          key={index}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        />
+      ))}
+      <ParasharaPage />
+    </>
+  );
 }

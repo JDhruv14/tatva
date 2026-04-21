@@ -1,33 +1,45 @@
-import { Metadata } from "next";
 import RigvedaPage from "./RigvedaPage";
+import {
+  createBookPageJsonLd,
+  createBreadcrumbJsonLd,
+  createPageMetadata,
+} from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "ऋग्वेद (Rigveda)",
-  description:
-    "Read the Rigveda - the oldest of the four Vedas containing 1,028 hymns (sūktas) organized into 10 mandalas. Sacred hymns dedicated to various deities with profound philosophical insights.",
-  keywords: [
-    "Rigveda",
-    "ऋग्वेद",
-    "Vedas",
-    "Mandala",
-    "Sanskrit",
-    "Ancient Indian Texts",
-    "Hindu Scriptures",
-    "Hymns",
-    "Suktas",
-  ],
-  openGraph: {
-    title: "ऋग्वेद (Rigveda) | तत्त्व (Tatva)",
-    description:
-      "Read the Rigveda - the oldest of the four Vedas containing 1,028 hymns organized into 10 mandalas.",
-    url: "https://tatva.info/rigveda",
-    images: ["/rigveda.png"],
-  },
-  alternates: {
-    canonical: "https://tatva.info/rigveda",
-  },
-};
+const title = "Rigveda: Ancient Vedic Hymns and Sanskrit Text";
+const description =
+  "Read the Rigveda on Tatva, the oldest Veda of India, with structured access to mandalas, hymns, Sanskrit verses, and their spiritual context.";
+const path = "/rigveda";
+const image = "/rigveda.png";
+const keywords = ["Rigveda online", "Vedic hymns", "Sanskrit Veda", "mandalas"];
+
+export const metadata = createPageMetadata({
+  title,
+  description,
+  path,
+  image,
+  keywords,
+});
 
 export default function Page() {
-  return <RigvedaPage />;
+  const schemas = [
+    createBookPageJsonLd({ name: "Rigveda", description, path, image, keywords }),
+    createBreadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "Contents", path: "/contents" },
+      { name: "Rigveda", path },
+    ]),
+  ];
+
+  return (
+    <>
+      {schemas.map((schema, index) => (
+        <script
+          key={index}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        />
+      ))}
+      <RigvedaPage />
+    </>
+  );
 }

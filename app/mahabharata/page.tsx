@@ -1,35 +1,45 @@
-import { Metadata } from "next";
 import MahabharataPage from "./MahabharataPage";
+import {
+  createBookPageJsonLd,
+  createBreadcrumbJsonLd,
+  createPageMetadata,
+} from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "महाभारत (Mahabharata)",
-  description:
-    "Read the Mahabharata - the longest epic poem ever written with over 100,000 verses by Maharshi Vyasa. Explore the great war between Pandavas and Kauravas, including the Bhagavad Gita.",
-  keywords: [
-    "Mahabharata",
-    "महाभारत",
-    "Vyasa",
-    "Pandavas",
-    "Kauravas",
-    "Bhagavad Gita",
-    "Kurukshetra",
-    "Epic",
-    "Sanskrit",
-    "Parva",
-    "Hindu Scriptures",
-  ],
-  openGraph: {
-    title: "महाभारत (Mahabharata) | तत्त्व (Tatva)",
-    description:
-      "Read the Mahabharata - the greatest epic of India with 18 Parvas narrating the Kurukshetra war and profound philosophical teachings.",
-    url: "https://tatva.info/mahabharata",
-    images: ["/mahabharata.png"],
-  },
-  alternates: {
-    canonical: "https://tatva.info/mahabharata",
-  },
-};
+const title = "Mahabharata: Epic of India, Mythology, and Philosophy";
+const description =
+  "Read the Mahabharata on Tatva with structured access to one of India's greatest epics, including its mythology, philosophy, and connections to the Bhagavad Gita.";
+const path = "/mahabharata";
+const image = "/mahabharata.png";
+const keywords = ["Mahabharata online", "Indian epic", "Kurukshetra", "Vyasa"];
+
+export const metadata = createPageMetadata({
+  title,
+  description,
+  path,
+  image,
+  keywords,
+});
 
 export default function Page() {
-  return <MahabharataPage />;
+  const schemas = [
+    createBookPageJsonLd({ name: "Mahabharata", description, path, image, keywords }),
+    createBreadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "Contents", path: "/contents" },
+      { name: "Mahabharata", path },
+    ]),
+  ];
+
+  return (
+    <>
+      {schemas.map((schema, index) => (
+        <script
+          key={index}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        />
+      ))}
+      <MahabharataPage />
+    </>
+  );
 }

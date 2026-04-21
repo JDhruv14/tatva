@@ -1,34 +1,45 @@
-import { Metadata } from "next";
 import RamayanaPage from "./RamayanaPage";
+import {
+  createBookPageJsonLd,
+  createBreadcrumbJsonLd,
+  createPageMetadata,
+} from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "रामायण (Ramayana)",
-  description:
-    "Read the Ramayana - the eternal story of Lord Rama composed by Maharshi Valmiki. Through 24,000 verses across 7 Kandas, discover love, duty, sacrifice, and the triumph of good over evil.",
-  keywords: [
-    "Ramayana",
-    "रामायण",
-    "Valmiki",
-    "Lord Rama",
-    "Sita",
-    "Hanuman",
-    "Epic",
-    "Sanskrit",
-    "Kanda",
-    "Hindu Scriptures",
-  ],
-  openGraph: {
-    title: "रामायण (Ramayana) | तत्त्व (Tatva)",
-    description:
-      "Read the Ramayana - the eternal story of Lord Rama. The ideal of human conduct and divine grace through 24,000 verses.",
-    url: "https://tatva.info/ramayana",
-    images: ["/ramayana.png"],
-  },
-  alternates: {
-    canonical: "https://tatva.info/ramayana",
-  },
-};
+const title = "Ramayana: Story of Rama, Sita, and Hanuman";
+const description =
+  "Read the Ramayana on Tatva with chapter-wise access to the timeless Indian epic of Rama, Sita, Hanuman, dharma, devotion, and mythology.";
+const path = "/ramayana";
+const image = "/ramayana.png";
+const keywords = ["Ramayana online", "Rama and Sita", "Hanuman", "Valmiki Ramayana"];
+
+export const metadata = createPageMetadata({
+  title,
+  description,
+  path,
+  image,
+  keywords,
+});
 
 export default function Page() {
-  return <RamayanaPage />;
+  const schemas = [
+    createBookPageJsonLd({ name: "Ramayana", description, path, image, keywords }),
+    createBreadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "Contents", path: "/contents" },
+      { name: "Ramayana", path },
+    ]),
+  ];
+
+  return (
+    <>
+      {schemas.map((schema, index) => (
+        <script
+          key={index}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        />
+      ))}
+      <RamayanaPage />
+    </>
+  );
 }

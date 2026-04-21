@@ -1,31 +1,45 @@
-import { Metadata } from "next";
 import MarkandeyaPuranaPage from "./MarkandeyaPuranaPage";
+import {
+  createBookPageJsonLd,
+  createBreadcrumbJsonLd,
+  createPageMetadata,
+} from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "मार्कण्डेय पुराण (Markandeya Purana)",
-  description:
-    "Read Markandeya Purana - one of the eighteen major Puranas containing stories of creation, mythology, and spiritual teachings including the Devi Mahatmyam.",
-  keywords: [
-    "Markandeya Purana",
-    "मार्कण्डेय पुराण",
-    "Puranas",
-    "Devi Mahatmyam",
-    "Hindu Mythology",
-    "Sanskrit",
-    "Creation Stories",
-  ],
-  openGraph: {
-    title: "मार्कण्डेय पुराण (Markandeya Purana) | तत्त्व (Tatva)",
-    description:
-      "Read Markandeya Purana - ancient legends containing stories of creation and spiritual teachings.",
-    url: "https://tatva.info/markandeya-purana",
-    images: ["/markandaye%20puran.png"],
-  },
-  alternates: {
-    canonical: "https://tatva.info/markandeya-purana",
-  },
-};
+const title = "Markandeya Purana: Mythology, Creation Stories, and Wisdom";
+const description =
+  "Read Markandeya Purana on Tatva and explore ancient Indian mythology, cosmology, and spiritual teachings, including the revered Devi Mahatmyam.";
+const path = "/markandeya-purana";
+const image = "/markandaye%20puran.png";
+const keywords = ["Markandeya Purana online", "Purana mythology", "Devi Mahatmyam source"];
+
+export const metadata = createPageMetadata({
+  title,
+  description,
+  path,
+  image,
+  keywords,
+});
 
 export default function Page() {
-  return <MarkandeyaPuranaPage />;
+  const schemas = [
+    createBookPageJsonLd({ name: "Markandeya Purana", description, path, image, keywords }),
+    createBreadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "Contents", path: "/contents" },
+      { name: "Markandeya Purana", path },
+    ]),
+  ];
+
+  return (
+    <>
+      {schemas.map((schema, index) => (
+        <script
+          key={index}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        />
+      ))}
+      <MarkandeyaPuranaPage />
+    </>
+  );
 }

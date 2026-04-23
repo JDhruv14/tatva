@@ -9,6 +9,22 @@ const SEARCH_BOT_PATTERN =
   /googlebot|google-inspectiontool|googleother|bingbot|bingpreview|duckduckbot|slurp|yandexbot|applebot|baiduspider|facebookexternalhit|twitterbot|linkedinbot|whatsapp|telegrambot/i;
 
 export function proxy(request: NextRequest) {
+  const { nextUrl } = request;
+  const host = request.headers.get("host") || "";
+  const pathname = nextUrl.pathname;
+
+  if (host.startsWith("www.")) {
+    const redirectUrl = new URL(nextUrl.toString());
+    redirectUrl.hostname = host.replace(/^www\./, "");
+    return NextResponse.redirect(redirectUrl, 308);
+  }
+
+  if (pathname !== "/" && pathname.endsWith("/")) {
+    const redirectUrl = new URL(nextUrl.toString());
+    redirectUrl.pathname = pathname.slice(0, -1);
+    return NextResponse.redirect(redirectUrl, 308);
+  }
+
   const userAgent = request.headers.get("user-agent") || "";
 
   if (SEARCH_BOT_PATTERN.test(userAgent)) {

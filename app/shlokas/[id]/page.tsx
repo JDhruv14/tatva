@@ -1,8 +1,13 @@
 import { Metadata } from "next";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import ShlokaPage from "./ShlokaPage";
-import { createBreadcrumbJsonLd, createPageMetadata } from "@/lib/seo";
-import { getShlokaSeoData, parseShlokaRouteId } from "@/lib/server/shlokas";
+import {
+  absoluteUrl,
+  createBreadcrumbJsonLd,
+  createPageMetadata,
+} from "@/lib/seo";
+import { parseShlokaRouteId } from "@/lib/shloka-route";
+import { getShlokaSeoData } from "@/lib/server/shlokas";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -17,6 +22,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: "Shloka Not Found",
       description: "The requested shloka page does not exist on Tatva.",
       path: `/shlokas/${id}`,
+      noIndex: true,
+    });
+  }
+
+  if (parsed.shlokaNumber !== 1) {
+    return createPageMetadata({
+      title: "Redirecting…",
+      description: "This URL redirects to the canonical chapter page on Tatva.",
+      path: `/shlokas/${parsed.canonicalId}`,
       noIndex: true,
     });
   }
@@ -55,10 +69,6 @@ export default async function Page({ params }: Props) {
     notFound();
   }
 
-  if (parsed.shlokaNumber !== 1) {
-    permanentRedirect(`/shlokas/${parsed.canonicalId}`);
-  }
-
   const seoData = await getShlokaSeoData(id);
 
   if (!seoData) {
@@ -70,12 +80,12 @@ export default async function Page({ params }: Props) {
     "@type": "Article",
     headline: `${seoData.bookName} Section ${seoData.sectionNumber} Chapter ${seoData.chapterNumber}`,
     description: `Read ${seoData.bookName} section ${seoData.sectionNumber}, chapter ${seoData.chapterNumber} on Tatva.`,
-    url: `https://tatva.info/shlokas/${seoData.canonicalId}`,
+    url: absoluteUrl(`/shlokas/${seoData.canonicalId}`),
     inLanguage: ["sa", "en"],
     isPartOf: {
       "@type": "Book",
       name: seoData.bookName,
-      url: "https://tatva.info",
+      url: absoluteUrl("/"),
     },
   };
 

@@ -1,35 +1,8 @@
 import { cache } from "react";
 import { createClient } from "@supabase/supabase-js";
+import { parseShlokaRouteId } from "@/lib/shloka-route";
 
-export function parseShlokaRouteId(id: string) {
-  const match = id.match(/^([a-z]+)-(\d+)-(\d+)-(\d+)$/);
-
-  if (!match) {
-    return null;
-  }
-
-  const [, bookCode, sectionPart, chapterPart, shlokaPart] = match;
-  const sectionNumber = Number(sectionPart);
-  const chapterNumber = Number(chapterPart);
-  const shlokaNumber = Number(shlokaPart);
-
-  if (
-    !bookCode ||
-    Number.isNaN(sectionNumber) ||
-    Number.isNaN(chapterNumber) ||
-    Number.isNaN(shlokaNumber)
-  ) {
-    return null;
-  }
-
-  return {
-    bookCode,
-    sectionNumber,
-    chapterNumber,
-    shlokaNumber,
-    canonicalId: `${bookCode}-${sectionNumber}-${chapterNumber}-1`,
-  };
-}
+export { parseShlokaRouteId };
 
 function getServerSupabase() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

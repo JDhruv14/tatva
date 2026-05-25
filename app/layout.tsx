@@ -6,8 +6,10 @@ import "@/index.css";
 import {
   DEFAULT_DESCRIPTION,
   DEFAULT_KEYWORDS,
+  DEFAULT_OG_IMAGE,
   SITE_TITLE,
   SITE_URL,
+  absoluteUrl,
 } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -37,13 +39,12 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_IN",
-    url: SITE_URL,
     siteName: SITE_TITLE,
     title: "Tatva: Ancient Indian Scriptures, Spirituality, and Mythology",
     description: DEFAULT_DESCRIPTION,
     images: [
       {
-        url: "/og_home.png",
+        url: absoluteUrl(DEFAULT_OG_IMAGE),
         width: 1200,
         height: 630,
         alt: "Tatva ancient Indian scriptures library",
@@ -56,10 +57,7 @@ export const metadata: Metadata = {
     creator: "@dhruvtwt_",
     title: "Tatva: Ancient Indian Scriptures, Spirituality, and Mythology",
     description: DEFAULT_DESCRIPTION,
-    images: ["/og_home.png"],
-  },
-  alternates: {
-    canonical: SITE_URL,
+    images: [absoluteUrl(DEFAULT_OG_IMAGE)],
   },
   category: "Education",
   classification: "Religious & Spiritual",

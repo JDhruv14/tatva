@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { getCanonicalShlokaPath } from "@/lib/shloka-route";
 
 const rateLimit = new Map<string, { count: number; lastReset: number }>();
 
@@ -22,6 +23,14 @@ export function proxy(request: NextRequest) {
   if (pathname !== "/" && pathname.endsWith("/")) {
     const redirectUrl = new URL(nextUrl.toString());
     redirectUrl.pathname = pathname.slice(0, -1);
+    return NextResponse.redirect(redirectUrl, 308);
+  }
+
+  const canonicalShlokaPath = getCanonicalShlokaPath(pathname);
+
+  if (canonicalShlokaPath) {
+    const redirectUrl = new URL(canonicalShlokaPath, nextUrl);
+    redirectUrl.search = nextUrl.search;
     return NextResponse.redirect(redirectUrl, 308);
   }
 

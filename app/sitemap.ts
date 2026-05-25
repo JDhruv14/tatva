@@ -1,6 +1,6 @@
 import { MetadataRoute } from "next";
-import { supabase } from "@/integrations/supabase/client";
 import { SITE_URL } from "@/lib/seo";
+import { getSitemapShlokaEntries } from "@/lib/server/sitemap";
 
 const BOOKS = [
   { slug: "rigveda", code: "rv", priority: 0.9 },
@@ -53,48 +53,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: book.priority,
   }));
 
-  const shlokaPages: MetadataRoute.Sitemap = [];
-
-  try {
-    const { data: booksData } = await supabase.from("books").select("id, code");
-
-    if (booksData) {
-      for (const book of booksData) {
-        const { data: sections } = await supabase
-          .from("sections")
-          .select("id, section_number")
-          .eq("book_id", book.id)
-          .order("section_number");
-
-        if (!sections) {
-          continue;
-        }
-
-        for (const section of sections) {
-          const { data: chapters } = await supabase
-            .from("chapters")
-            .select("chapter_number, updated_at")
-            .eq("section_id", section.id)
-            .order("chapter_number");
-
-          if (!chapters) {
-            continue;
-          }
-
-          for (const chapter of chapters) {
-            shlokaPages.push({
-              url: `${SITE_URL}/shlokas/${book.code}-${section.section_number}-${chapter.chapter_number}-1`,
-              lastModified: chapter.updated_at ? new Date(chapter.updated_at) : now,
-              changeFrequency: "monthly",
-              priority: 0.7,
-            });
-          }
-        }
-      }
-    }
-  } catch (error) {
-    console.error("Error fetching shloka pages for sitemap:", error);
-  }
+  const shlokaPages = await getSitemapShlokaEntries(now);
 
   return [...staticPages, ...bookPages, ...shlokaPages];
 }
+
+export const revalidate = 86400;
